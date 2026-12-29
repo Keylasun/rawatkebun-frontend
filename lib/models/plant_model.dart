@@ -1,3 +1,5 @@
+import '../utils/date_utils_wib.dart';
+
 class CareRecommendation {
   const CareRecommendation({
     required this.ringkasan,
@@ -114,6 +116,15 @@ class PlantModel {
       (fotoUrl != null && fotoUrl!.trim().isNotEmpty)
           ? fotoUrl!.trim()
           : defaultPresetForJenis(jenisTanaman);
+
+  bool get isWateredToday {
+    final last = DateUtilsWib.parseApiDate(terakhirDisiram);
+    if (last == null) return false;
+    final today = DateUtilsWib.todayWib();
+    return last.year == today.year &&
+        last.month == today.month &&
+        last.day == today.day;
+  }
 
   static String defaultPresetForJenis(String jenis) {
     switch (jenis) {

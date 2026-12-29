@@ -268,6 +268,7 @@ class ProfilTab extends StatelessWidget {
           const SizedBox(height: 10),
           _buildMemberCard(
             initials: 'ZN',
+            photoBasePath: 'assets/images/profile/zahra',
             name: "Zahra Nur'azijah Lutfiani",
             npm: '714240052',
             prodi: 'D4 Teknik Informatika • Semester 5',
@@ -276,6 +277,7 @@ class ProfilTab extends StatelessWidget {
           const SizedBox(height: 10),
           _buildMemberCard(
             initials: 'KS',
+            photoBasePath: 'assets/images/profile/keyla',
             name: 'Keyla Sun',
             npm: '714240048',
             prodi: 'D4 Teknik Informatika • Semester 5',
@@ -305,11 +307,21 @@ class ProfilTab extends StatelessWidget {
 
   Widget _buildMemberCard({
     required String initials,
+    required String photoBasePath,
     required String name,
     required String npm,
     required String prodi,
     required String role,
   }) {
+    final fallbackInitials = Text(
+      initials,
+      style: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w800,
+        color: Color(0xFF2F6649),
+      ),
+    );
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -322,12 +334,19 @@ class ProfilTab extends StatelessWidget {
           CircleAvatar(
             radius: 28,
             backgroundColor: const Color(0xFFE7F0EA),
-            child: Text(
-              initials,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF2F6649),
+            child: ClipOval(
+              child: Image.asset(
+                '$photoBasePath.jpeg',
+                width: 56,
+                height: 56,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => Image.asset(
+                  '$photoBasePath.jpg',
+                  width: 56,
+                  height: 56,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => fallbackInitials,
+                ),
               ),
             ),
           ),

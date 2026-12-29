@@ -55,3 +55,9 @@ key.properties
 *.apk
 *.aab
 
+# Local-only profile photos (kept out of GitHub)
+assets/images/profile/*.jpg
+assets/images/profile/*.jpeg
+assets/images/profile/*.png
+assets/images/profile/*.webp
+

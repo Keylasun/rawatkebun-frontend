@@ -190,10 +190,15 @@ class PlantCard extends StatelessWidget {
             ),
             const Spacer(),
             TextButton.icon(
-              onPressed: isWatering ? null : onWater,
+              onPressed: (isWatering || plant.isWateredToday) ? null : onWater,
               style: TextButton.styleFrom(
-                foregroundColor: const Color(0xFF2F6649),
-                backgroundColor: const Color(0xFFF1F6F3),
+                foregroundColor: plant.isWateredToday
+                    ? const Color(0xFF4A6B57)
+                    : const Color(0xFF2F6649),
+                disabledForegroundColor: const Color(0xFF4A6B57),
+                backgroundColor: plant.isWateredToday
+                    ? const Color(0xFFE7F0EA)
+                    : const Color(0xFFF1F6F3),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 shape: RoundedRectangleBorder(
@@ -209,9 +214,16 @@ class PlantCard extends StatelessWidget {
                         color: Color(0xFF2F6649),
                       ),
                     )
-                  : const Icon(Icons.water_drop_rounded, size: 16),
+                  : Icon(
+                      plant.isWateredToday
+                          ? Icons.check_circle_rounded
+                          : Icons.water_drop_rounded,
+                      size: 16,
+                    ),
               label: Text(
-                isWatering ? 'Menyiram...' : 'Siram',
+                isWatering
+                    ? 'Menyiram...'
+                    : (plant.isWateredToday ? 'Sudah Disiram' : 'Siram'),
                 style:
                     const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
               ),
@@ -290,10 +302,12 @@ class PlantCard extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           child: FilledButton.tonalIcon(
-            onPressed: isWatering ? null : onWater,
+            onPressed: (isWatering || plant.isWateredToday) ? null : onWater,
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFFE7F0EA),
               foregroundColor: const Color(0xFF2F6649),
+              disabledBackgroundColor: const Color(0xFFE7F0EA),
+              disabledForegroundColor: const Color(0xFF4A6B57),
               padding: const EdgeInsets.symmetric(vertical: 6),
               minimumSize: const Size.fromHeight(34),
               shape: RoundedRectangleBorder(
@@ -309,9 +323,16 @@ class PlantCard extends StatelessWidget {
                       color: Color(0xFF2F6649),
                     ),
                   )
-                : const Icon(Icons.water_drop_rounded, size: 15),
+                : Icon(
+                    plant.isWateredToday
+                        ? Icons.check_circle_rounded
+                        : Icons.water_drop_rounded,
+                    size: 15,
+                  ),
             label: Text(
-              isWatering ? '...' : 'Siram',
+              isWatering
+                  ? '...'
+                  : (plant.isWateredToday ? 'Sudah Disiram' : 'Siram'),
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
             ),
           ),

@@ -262,10 +262,13 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
             ),
             const SizedBox(height: 14),
             FilledButton.icon(
-              onPressed: isWatering ? null : _waterNow,
+              onPressed:
+                  (isWatering || _plant.isWateredToday) ? null : _waterNow,
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF2F6649),
                 foregroundColor: Colors.white,
+                disabledBackgroundColor: const Color(0xFFE7F0EA),
+                disabledForegroundColor: const Color(0xFF2F6649),
                 minimumSize: const Size.fromHeight(50),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -280,9 +283,17 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : const Icon(Icons.water_drop_rounded),
+                  : Icon(
+                      _plant.isWateredToday
+                          ? Icons.check_circle_rounded
+                          : Icons.water_drop_rounded,
+                    ),
               label: Text(
-                isWatering ? 'Memperbarui Jadwal...' : 'Siram Sekarang',
+                isWatering
+                    ? 'Memperbarui Jadwal...'
+                    : (_plant.isWateredToday
+                        ? 'Sudah Disiram Hari Ini'
+                        : 'Siram Sekarang'),
                 style:
                     const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),

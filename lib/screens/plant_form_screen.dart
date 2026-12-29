@@ -21,6 +21,95 @@ class PlantFormScreen extends StatefulWidget {
 class _PlantFormScreenState extends State<PlantFormScreen> {
   static const _jenisOptions = ['Indoor', 'Outdoor', 'Hidroponik'];
   static const _kondisiOptions = ['Sehat', 'Perlu Pupuk', 'Sakit'];
+  static const Map<String, ({Color bg, Color accent, IconData icon, String imageAsset})>
+      _kondisiStyles = {
+    'Sehat': (
+      bg: Color(0xFFEAF4EE),
+      accent: Color(0xFF2F6649),
+      icon: Icons.check_circle_outline_rounded,
+      imageAsset: 'assets/images/conditions/sehat.jpg',
+    ),
+    'Perlu Pupuk': (
+      bg: Color(0xFFFCF4E2),
+      accent: Color(0xFF9A6B12),
+      icon: Icons.eco_outlined,
+      imageAsset: 'assets/images/conditions/perlu_pupuk.jpg',
+    ),
+    'Sakit': (
+      bg: Color(0xFFFCECE8),
+      accent: Color(0xFFB5452F),
+      icon: Icons.healing_outlined,
+      imageAsset: 'assets/images/conditions/sakit.jpg',
+    ),
+  };
+
+  static const Map<String, Map<String, ({String ciri, String saran})>>
+      _kondisiGuidesByJenis = {
+    'Indoor': {
+      'Sehat': (
+        ciri: 'Daun hijau cerah & tidak terkulai, media tanam lembap wajar, bebas kutu putih di balik daun.',
+        saran: 'Pertahankan cahaya tidak langsung & lap daun secara berkala.',
+      ),
+      'Perlu Pupuk': (
+        ciri: 'Daun tua di bagian bawah menguning perlahan, tunas baru berhenti muncul atau ukurannya mengecil.',
+        saran: 'Beri pupuk cair tanaman hias dosis ringan tiap 2–4 minggu.',
+      ),
+      'Sakit': (
+        ciri: 'Daun lembek/cokelat di pangkal (overwatering), muncul bercak hitam, atau ada kutu putih/jamur.',
+        saran: 'Kurangi siram, cek busuk akar, dan bersihkan hama dengan sabun insektisida.',
+      ),
+    },
+    'Outdoor': {
+      'Sehat': (
+        ciri: 'Batang kokoh, daun rimbun segar, tahan sinar matahari, dan aktif bertunas/berbunga.',
+        saran: 'Jaga penyiraman pagi/sore dan pangkas daun kering.',
+      ),
+      'Perlu Pupuk': (
+        ciri: 'Daun pucat kekuningan (klorosis), batang kurus, atau bakal bunga/buah mudah rontok.',
+        saran: 'Tambahkan kompos atau pupuk NPK seimbang sesuai fase tumbuh.',
+      ),
+      'Sakit': (
+        ciri: 'Daun keriting/berlubang akibat hama (ulat, kutu daun), bercak karat/jamur, atau layu meski tanah basah.',
+        saran: 'Pisahkan dari tanaman lain, buang bagian terinfeksi, dan semprot pestisida nabati.',
+      ),
+    },
+    'Hidroponik': {
+      'Sehat': (
+        ciri: 'Akar putih bersih tidak berlendir, daun segar tegak, dan air nutrisi jernih.',
+        saran: 'Pantau pH (5.5–6.5) dan ketinggian larutan AB Mix secara rutin.',
+      ),
+      'Perlu Pupuk': (
+        ciri: 'Daun menguning merata dari bawah, pertumbuhan melambat, atau ujung daun tampak pucat (nutrisi kurang).',
+        saran: 'Tambahkan larutan nutrisi AB Mix dan cek kadar PPM/EC air.',
+      ),
+      'Sakit': (
+        ciri: 'Akar berubah cokelat berlendir & bau (busuk akar), air keruh/berlumut, atau tanaman layu mendadak.',
+        saran: 'Kuras tandon, ganti air nutrisi baru, dan bersihkan akar yang membusuk.',
+      ),
+    },
+  };
+
+  ({
+    String ciri,
+    String saran,
+    Color bg,
+    Color accent,
+    IconData icon,
+    String imageAsset,
+  }) _guideFor(String kondisi) {
+    final style = _kondisiStyles[kondisi] ?? _kondisiStyles['Sehat']!;
+    final byJenis =
+        _kondisiGuidesByJenis[_selectedJenis] ?? _kondisiGuidesByJenis['Indoor']!;
+    final text = byJenis[kondisi] ?? byJenis['Sehat']!;
+    return (
+      ciri: text.ciri,
+      saran: text.saran,
+      bg: style.bg,
+      accent: style.accent,
+      icon: style.icon,
+      imageAsset: style.imageAsset,
+    );
+  }
 
   final _formKey = GlobalKey<FormState>();
   final _namaController = TextEditingController();
@@ -316,6 +405,39 @@ class _PlantFormScreenState extends State<PlantFormScreen> {
                               },
                       ),
                       const SizedBox(height: 14),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Belum tahu kondisi tanamanmu?',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF5F6B64),
+                            ),
+                          ),
+                          TextButton.icon(
+                            onPressed: isSubmitting ? null : _showKondisiGuideSheet,
+                            style: TextButton.styleFrom(
+                              foregroundColor: const Color(0xFF2F6649),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            icon: const Icon(Icons.help_outline_rounded, size: 16),
+                            label: const Text(
+                              'Lihat Panduan Ciri',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
                       DropdownButtonFormField<String>(
                         initialValue: _selectedKondisi,
                         decoration: _fieldDecoration(
@@ -334,6 +456,8 @@ class _PlantFormScreenState extends State<PlantFormScreen> {
                                 }
                               },
                       ),
+                      const SizedBox(height: 8),
+                      _buildSelectedKondisiHint(),
                       const SizedBox(height: 14),
                       TextFormField(
                         controller: _intervalController,
@@ -447,6 +571,206 @@ class _PlantFormScreenState extends State<PlantFormScreen> {
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSelectedKondisiHint() {
+    final guide = _guideFor(_selectedKondisi);
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: guide.bg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: guide.accent.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.asset(
+              guide.imageAsset,
+              width: 52,
+              height: 52,
+              fit: BoxFit.cover,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(guide.icon, size: 15, color: guide.accent),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Ciri $_selectedKondisi ($_selectedJenis)',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: guide.accent,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  guide.ciri,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: guide.accent,
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showKondisiGuideSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Panduan Kondisi ($_selectedJenis)',
+                      style: const TextStyle(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF1E2822),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(sheetContext).pop(),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ],
+              ),
+              Text(
+                'Cocokkan contoh visual & ciri fisik di bawah untuk tanaman $_selectedJenis. Untuk spesies tertentu, kamu juga bisa tanya di tab Asisten AI.',
+                style: const TextStyle(fontSize: 12.5, color: Color(0xFF5F6B64)),
+              ),
+              const SizedBox(height: 14),
+              ..._kondisiOptions.map((key) {
+                final g = _guideFor(key);
+                final isSelected = _selectedKondisi == key;
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: g.bg,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: isSelected
+                          ? g.accent
+                          : g.accent.withValues(alpha: 0.2),
+                      width: isSelected ? 1.6 : 1,
+                    ),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.asset(
+                          g.imageAsset,
+                          width: 72,
+                          height: 72,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(g.icon, size: 17, color: g.accent),
+                                const SizedBox(width: 5),
+                                Expanded(
+                                  child: Text(
+                                    key,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                      color: g.accent,
+                                    ),
+                                  ),
+                                ),
+                                FilledButton.tonal(
+                                  onPressed: () {
+                                    setState(() => _selectedKondisi = key);
+                                    Navigator.of(sheetContext).pop();
+                                  },
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: Colors.white,
+                                    foregroundColor: g.accent,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    minimumSize: Size.zero,
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  child: Text(
+                                    isSelected ? 'Dipilih' : 'Pilih Ini',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Ciri: ${g.ciri}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF1E2822),
+                                height: 1.35,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Saran: ${g.saran}',
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: Color(0xFF5F6B64),
+                                height: 1.3,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+            ],
           ),
         ),
       ),

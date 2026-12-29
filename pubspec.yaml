@@ -29,3 +29,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/plants/
+    - assets/images/profile/
+    - assets/images/conditions/
