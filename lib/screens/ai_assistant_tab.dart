@@ -181,6 +181,21 @@ class _AIAssistantTabState extends State<AIAssistantTab> {
                   onChanged: (val) => setState(() => _selectedPlantId = val),
                 ),
               ),
+            if (validSelectedId != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Fokus aktif: ${plants.firstWhere((p) => p.id == validSelectedId).namaTanaman}',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF2F6649),
+                    ),
+                  ),
+                ),
+              ),
             const SizedBox(height: 8),
             Expanded(
               child: ListView.builder(
