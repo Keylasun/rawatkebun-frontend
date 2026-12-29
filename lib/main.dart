@@ -10,6 +10,7 @@ import 'services/api_service.dart';
 import 'services/auth_manager.dart';
 import 'services/google_calendar_service.dart';
 import 'services/notification_service.dart';
+import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -75,20 +76,7 @@ class _RawatKebunAppState extends State<RawatKebunApp> {
       child: MaterialApp(
         title: 'RawatKebun',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          useMaterial3: true,
-          scaffoldBackgroundColor: const Color(0xFFF7F5F0),
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF2F6649),
-            surface: const Color(0xFFF7F5F0),
-          ),
-          appBarTheme: const AppBarTheme(
-            backgroundColor: Color(0xFFF7F5F0),
-            foregroundColor: Color(0xFF1E2822),
-            elevation: 0,
-            scrolledUnderElevation: 0,
-          ),
-        ),
+        theme: AppTheme.light,
         home: const _AuthGate(),
       ),
     );
