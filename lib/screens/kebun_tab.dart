@@ -253,6 +253,10 @@ class _KebunTabState extends State<KebunTab> {
                   ),
                 ],
               ),
+              if (plants.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                _buildGardenProgressBar(plants.length, dueCount),
+              ],
               const SizedBox(height: 12),
               TextField(
                 controller: _searchController,
@@ -448,6 +452,59 @@ class _KebunTabState extends State<KebunTab> {
                 );
               },
             ),
+    );
+  }
+
+  Widget _buildGardenProgressBar(int total, int dueCount) {
+    final safeCount = (total - dueCount).clamp(0, total);
+    final ratio = total > 0 ? safeCount / total : 1.0;
+    final pct = (ratio * 100).round();
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE5E9E5)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Text(
+                'Kesiapan Jadwal Kebun',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF5F6B64),
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '$safeCount/$total terjaga ($pct%)',
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF2F6649),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: ratio,
+              minHeight: 6,
+              backgroundColor: const Color(0xFFE7F0EA),
+              color: dueCount > 0
+                  ? const Color(0xFF9A6B12)
+                  : const Color(0xFF2F6649),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
