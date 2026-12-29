@@ -28,11 +28,20 @@ Dibuat untuk memenuhi **Tugas Besar Mata Kuliah Pemrograman IV (Pemrograman Mobi
 - **Asisten Kebun AI:** Konsultasi perawatan tanaman berbasis konteks koleksi kebun pengguna.
 - **Profil Tim & Tentang Aplikasi:** Halaman data diri anggota kelompok dan informasi aplikasi.
 
-## Cara Menjalankan
+## Cara Menjalankan & Pengujian
 
 ```bash
 flutter pub get
+flutter analyze
+flutter test
 flutter run
+```
+
+Untuk uji cepat dengan backend lokal melalui USB (`scrcpy`):
+
+```bash
+adb reverse tcp:8080 tcp:8080
+flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8080
 ```
 
 Untuk build APK release dengan URL API tertentu:
