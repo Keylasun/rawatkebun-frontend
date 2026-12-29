@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../models/plant_model.dart';
 import '../providers/auth_provider.dart';
@@ -467,30 +468,69 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                     }),
                   ],
                   const SizedBox(height: 8),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        widget.onAskAiForPlant(_plant);
-                      },
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF2F6649),
-                        side: const BorderSide(color: Color(0xFF2F6649)),
-                        minimumSize: const Size.fromHeight(44),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                            widget.onAskAiForPlant(_plant);
+                          },
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF2F6649),
+                            side: const BorderSide(color: Color(0xFF2F6649)),
+                            minimumSize: const Size.fromHeight(44),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+                          label: const Text('Tanya AI'),
                         ),
                       ),
-                      icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-                      label: const Text('Tanya Asisten AI tentang Tanaman Ini'),
-                    ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => _copyCareSummary(rec),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFF1E2822),
+                            side: const BorderSide(color: Color(0xFFDCE2DD)),
+                            minimumSize: const Size.fromHeight(44),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          icon: const Icon(Icons.copy_rounded, size: 17),
+                          label: const Text('Salin Panduan'),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Future<void> _copyCareSummary(CareRecommendation rec) async {
+    final text =
+        'Panduan Perawatan ${_plant.namaTanaman} (${_plant.jenisTanaman})\n'
+        'Kondisi: ${_plant.kondisiTanaman}\n'
+        'Jadwal siram berikutnya: ${DateUtilsWib.formatReadableDate(_plant.jadwalSiramBerikutnya)}\n\n'
+        '• Cahaya: ${rec.cahaya}\n'
+        '• Penyiraman: ${rec.penyiraman}\n'
+        '• Pemupukan: ${rec.pemupukan}\n'
+        '• Media Tanam: ${rec.mediaTanam}\n'
+        '• Penanganan: ${rec.penangananKondisi}';
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Panduan perawatan disalin ke clipboard.'),
+        backgroundColor: Color(0xFF2F6649),
       ),
     );
   }
