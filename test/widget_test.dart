@@ -17,6 +17,38 @@ void main() {
     expect(find.byType(TextFormField), findsNWidgets(2));
   });
 
+  testWidgets('LoginScreen validates empty fields and supports demo quick-fill',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    await tester.pumpWidget(const RawatKebunApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Masuk'));
+    await tester.pump();
+    expect(find.text('Username atau email wajib diisi'), findsOneWidget);
+    expect(find.text('Password wajib diisi'), findsOneWidget);
+
+    await tester.tap(find.text('Isi Akun Demo (demo / demo123)'));
+    await tester.pump();
+    expect(find.text('demo'), findsOneWidget);
+    expect(find.text('demo123'), findsOneWidget);
+  });
+
+  testWidgets('LoginScreen navigates to RegisterScreen',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    await tester.pumpWidget(const RawatKebunApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Belum punya akun? Daftar sekarang'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Daftar Akun Baru'), findsOneWidget);
+    expect(find.text('Buat Jurnal Kebunmu'), findsOneWidget);
+  });
+
   testWidgets('RawatKebunApp navigates to HomeShell when session exists',
       (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({
