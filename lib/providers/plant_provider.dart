@@ -297,6 +297,12 @@ class PlantProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> clearCareChecklist(int plantId) async {
+    _careChecklists[plantId] = <int>{};
+    await _authManager.saveCheckedCareSteps(plantId, <int>{});
+    notifyListeners();
+  }
+
   PlantModel? findById(int id) {
     for (final p in _plants) {
       if (p.id == id) return p;

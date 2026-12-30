@@ -29,6 +29,7 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
   late PlantModel _plant;
   Set<int> _checkedSteps = {};
   bool _isSyncingCalendar = false;
+  bool _isUpdatingCondition = false;
 
   @override
   void initState() {
@@ -57,6 +58,57 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
         .read<PlantProvider>()
         .toggleCareChecklistStep(widget.plantId, index);
     await _loadChecklist();
+  }
+
+  Future<void> _resetChecklist() async {
+    await context.read<PlantProvider>().clearCareChecklist(widget.plantId);
+    await _loadChecklist();
+  }
+
+  Future<void> _markAsHealthy() async {
+    if (_isUpdatingCondition) return;
+    setState(() => _isUpdatingCondition = true);
+    final provider = context.read<PlantProvider>();
+
+    final err = await provider.updatePlant(_plant.id, {
+      'nama_tanaman': _plant.namaTanaman,
+      'jenis_tanaman': _plant.jenisTanaman,
+      'tanggal_tanam': _plant.tanggalTanam,
+      'interval_siram_hari': _plant.intervalSiramHari,
+      'terakhir_disiram': _plant.terakhirDisiram,
+      'kondisi_tanaman': 'Sehat',
+      'catatan_perawatan': _plant.catatanPerawatan,
+      'foto_url': _plant.fotoUrl,
+    });
+
+    if (!mounted) return;
+    if (err == null) {
+      await provider.clearCareChecklist(_plant.id);
+      final fresh = provider.findById(_plant.id) ??
+          await provider.fetchPlantDetail(_plant.id);
+      if (fresh != null && mounted) {
+        setState(() => _plant = fresh);
+      }
+      await _loadChecklist();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${_plant.namaTanaman} berhasil ditandai Sehat!'),
+          backgroundColor: const Color(0xFF2F6649),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(err.message),
+          backgroundColor: const Color(0xFFB5452F),
+        ),
+      );
+    }
+
+    if (mounted) {
+      setState(() => _isUpdatingCondition = false);
+    }
   }
 
   Future<void> _waterNow() async {
@@ -446,13 +498,36 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                   ),
                   if (rec.checklist.isNotEmpty) ...[
                     const Divider(height: 22),
-                    const Text(
-                      'Checklist Perawatan Interaktif',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF1E2822),
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Checklist Perawatan Interaktif',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF1E2822),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE7F0EA),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            '${_checkedSteps.where((i) => i < rec.checklist.length).length}/${rec.checklist.length} selesai',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF2F6649),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 6),
                     ...List.generate(rec.checklist.length, (idx) {
@@ -477,6 +552,109 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                         ),
                       );
                     }),
+                    if (_checkedSteps
+                            .where((i) => i < rec.checklist.length)
+                            .length ==
+                        rec.checklist.length) ...[
+                      const SizedBox(height: 8),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEAF4EE),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: const Color(0xFF2F6649).withValues(alpha: 0.25),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.task_alt_rounded,
+                                  size: 18,
+                                  color: Color(0xFF2F6649),
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    _plant.kondisiTanaman != 'Sehat'
+                                        ? 'Semua langkah selesai! Jika daun/tunas sudah segar, ubah kondisi jadi Sehat.'
+                                        : 'Perawatan rutin selesai! Reset checklist untuk siklus berikutnya.',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF2F6649),
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            if (_plant.kondisiTanaman != 'Sehat')
+                              FilledButton.icon(
+                                onPressed:
+                                    _isUpdatingCondition ? null : _markAsHealthy,
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: const Color(0xFF2F6649),
+                                  foregroundColor: Colors.white,
+                                  minimumSize: const Size.fromHeight(38),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                                icon: _isUpdatingCondition
+                                    ? const SizedBox(
+                                        width: 15,
+                                        height: 15,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : const Icon(
+                                        Icons.check_circle_outline_rounded,
+                                        size: 17,
+                                      ),
+                                label: Text(
+                                  _isUpdatingCondition
+                                      ? 'Menyimpan...'
+                                      : 'Tandai Sudah Sehat',
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              )
+                            else
+                              OutlinedButton.icon(
+                                onPressed: _resetChecklist,
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: const Color(0xFF2F6649),
+                                  side: const BorderSide(
+                                    color: Color(0xFF2F6649),
+                                  ),
+                                  minimumSize: const Size.fromHeight(36),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
+                                icon: const Icon(Icons.refresh_rounded, size: 16),
+                                label: const Text(
+                                  'Reset Checklist',
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
                   const SizedBox(height: 8),
                   Row(
