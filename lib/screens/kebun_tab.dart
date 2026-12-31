@@ -5,6 +5,7 @@ import '../models/plant_model.dart';
 import '../providers/auth_provider.dart';
 import '../providers/plant_provider.dart';
 import '../utils/date_utils_wib.dart';
+import '../widgets/onboarding_guide_dialog.dart';
 import '../widgets/plant_card.dart';
 import '../widgets/state_views.dart';
 import 'plant_detail_screen.dart';
@@ -176,6 +177,14 @@ class _KebunTabState extends State<KebunTab> {
                     ),
                   ),
                   IconButton(
+                    tooltip: 'Panduan Aplikasi',
+                    onPressed: () => OnboardingGuideDialog.show(context),
+                    icon: const Icon(
+                      Icons.help_outline_rounded,
+                      color: Color(0xFF2F6649),
+                    ),
+                  ),
+                  IconButton(
                     tooltip: plantProvider.isGridView
                         ? 'Tampilan Daftar'
                         : 'Tampilan Grid',
@@ -253,10 +262,6 @@ class _KebunTabState extends State<KebunTab> {
                   ),
                 ],
               ),
-              if (plants.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                _buildGardenProgressBar(plants.length, dueCount),
-              ],
               const SizedBox(height: 12),
               TextField(
                 controller: _searchController,
@@ -411,99 +416,53 @@ class _KebunTabState extends State<KebunTab> {
     return RefreshIndicator(
       color: const Color(0xFF2F6649),
       onRefresh: () => plantProvider.fetchPlants(),
-      child: plantProvider.isGridView
-          ? LayoutBuilder(
-              builder: (context, constraints) {
-                final columns = constraints.maxWidth >= 680 ? 3 : 2;
-                return GridView.builder(
-                  padding: const EdgeInsets.only(bottom: 92),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: columns,
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
-                    childAspectRatio: 0.66,
-                  ),
-                  itemCount: plantProvider.plants.length,
-                  itemBuilder: (_, index) {
-                    final plant = plantProvider.plants[index];
-                    return PlantCard(
-                      plant: plant,
-                      isGrid: true,
-                      isWatering: plantProvider.isWatering(plant.id),
-                      onTap: () => _openDetail(plant),
-                      onWater: () => _waterPlant(plant),
-                    );
-                  },
-                );
-              },
-            )
-          : ListView.separated(
-              padding: const EdgeInsets.only(bottom: 92),
-              itemCount: plantProvider.plants.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (_, index) {
-                final plant = plantProvider.plants[index];
-                return PlantCard(
-                  plant: plant,
-                  isGrid: false,
-                  isWatering: plantProvider.isWatering(plant.id),
-                  onTap: () => _openDetail(plant),
-                  onWater: () => _waterPlant(plant),
-                );
-              },
-            ),
-    );
-  }
-
-  Widget _buildGardenProgressBar(int total, int dueCount) {
-    final safeCount = (total - dueCount).clamp(0, total);
-    final ratio = total > 0 ? safeCount / total : 1.0;
-    final pct = (ratio * 100).round();
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E9E5)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Text(
-                'Kesiapan Jadwal Kebun',
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF5F6B64),
-                ),
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 240),
+        switchInCurve: Curves.easeOut,
+        switchOutCurve: Curves.easeIn,
+        child: plantProvider.isGridView
+            ? LayoutBuilder(
+                key: const ValueKey('grid_view'),
+                builder: (context, constraints) {
+                  final columns = constraints.maxWidth >= 680 ? 3 : 2;
+                  return GridView.builder(
+                    padding: const EdgeInsets.only(bottom: 92),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: columns,
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 10,
+                      childAspectRatio: 0.58,
+                    ),
+                    itemCount: plantProvider.plants.length,
+                    itemBuilder: (_, index) {
+                      final plant = plantProvider.plants[index];
+                      return PlantCard(
+                        plant: plant,
+                        isGrid: true,
+                        isWatering: plantProvider.isWatering(plant.id),
+                        onTap: () => _openDetail(plant),
+                        onWater: () => _waterPlant(plant),
+                      );
+                    },
+                  );
+                },
+              )
+            : ListView.separated(
+                key: const ValueKey('list_view'),
+                padding: const EdgeInsets.only(bottom: 92),
+                itemCount: plantProvider.plants.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
+                itemBuilder: (_, index) {
+                  final plant = plantProvider.plants[index];
+                  return PlantCard(
+                    plant: plant,
+                    isGrid: false,
+                    isWatering: plantProvider.isWatering(plant.id),
+                    onTap: () => _openDetail(plant),
+                    onWater: () => _waterPlant(plant),
+                  );
+                },
               ),
-              const Spacer(),
-              Text(
-                '$safeCount/$total terjaga ($pct%)',
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF2F6649),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: ratio,
-              minHeight: 6,
-              backgroundColor: const Color(0xFFE7F0EA),
-              color: dueCount > 0
-                  ? const Color(0xFF9A6B12)
-                  : const Color(0xFF2F6649),
-            ),
-          ),
-        ],
       ),
     );
   }

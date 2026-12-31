@@ -6,30 +6,6 @@ import '../services/notification_service.dart';
 class ProfilTab extends StatelessWidget {
   const ProfilTab({super.key});
 
-  Future<void> _connectGoogle(BuildContext context) async {
-    final auth = context.read<AuthProvider>();
-    try {
-      final email = await auth.connectGoogleCalendar();
-      if (!context.mounted) return;
-      if (email != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Terhubung ke Google Calendar ($email).'),
-            backgroundColor: const Color(0xFF2F6649),
-          ),
-        );
-      }
-    } catch (e) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.toString().replaceFirst('Exception: ', '')),
-          backgroundColor: const Color(0xFF9A6B12),
-        ),
-      );
-    }
-  }
-
   Future<void> _testNotification(BuildContext context) async {
     await NotificationService.instance.scheduleTestNotification10s();
     if (!context.mounted) return;
@@ -75,7 +51,6 @@ class ProfilTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final user = auth.user;
-    final googleEmail = auth.googleEmail;
 
     return SafeArea(
       child: ListView(
@@ -176,45 +151,13 @@ class ProfilTab extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  googleEmail != null
-                      ? 'Terhubung dengan akun: $googleEmail'
-                      : 'Belum terhubung via OAuth. Kamu tetap bisa menggunakan tombol "Tambah ke Kalender" instan di halaman detail tanaman.',
-                  style: const TextStyle(
+                const Text(
+                  'Pengingat jadwal siram ke Google Calendar dapat langsung ditambahkan lewat tombol "Tambah ke Kalender" di halaman detail setiap tanaman.',
+                  style: TextStyle(
                     fontSize: 12.5,
                     color: Color(0xFF5F6B64),
                     height: 1.4,
                   ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton.tonalIcon(
-                        onPressed: () => _connectGoogle(context),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFFE7F0EA),
-                          foregroundColor: const Color(0xFF2F6649),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        icon: const Icon(Icons.link_rounded, size: 17),
-                        label: Text(
-                          googleEmail != null
-                              ? 'Ganti Akun Google'
-                              : 'Hubungkan Google',
-                        ),
-                      ),
-                    ),
-                    if (googleEmail != null) ...[
-                      const SizedBox(width: 8),
-                      OutlinedButton(
-                        onPressed: () => auth.disconnectGoogleCalendar(),
-                        child: const Text('Putus'),
-                      ),
-                    ],
-                  ],
                 ),
                 const Divider(height: 24),
                 const Row(

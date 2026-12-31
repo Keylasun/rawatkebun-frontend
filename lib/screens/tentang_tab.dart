@@ -31,17 +31,13 @@ class TentangTab extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE7F0EA),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: const Icon(
-                        Icons.eco_rounded,
-                        color: Color(0xFF2F6649),
-                        size: 30,
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Image.asset(
+                        'assets/images/logo.png',
+                        width: 56,
+                        height: 56,
+                        fit: BoxFit.cover,
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -95,8 +91,8 @@ class TentangTab extends StatelessWidget {
                 _bullet('Backend Go (Gin + GORM) + MySQL + JWT Authentication'),
                 _bullet('Foto tanaman per jenis (preset, kamera/galeri, atau URL)'),
                 _bullet('Rekomendasi perawatan & checklist interaktif tiap tumbuhan'),
-                _bullet('Integrasi Google Calendar (Instant & API Sync) + Notifikasi Lokal'),
-                _bullet('Asisten Kebun AI (Gemini AI / Smart Botanical Engine)'),
+                _bullet('Integrasi Google Calendar + Notifikasi Lokal Pengingat Siram'),
+                _bullet('Asisten Kebun AI untuk tanya jawab perawatan tanaman'),
                 const SizedBox(height: 16),
                 _sectionTitle('Tim Pembuat & Institusi'),
                 const Text(

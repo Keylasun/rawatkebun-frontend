@@ -280,7 +280,7 @@ class _AIAssistantTabState extends State<AIAssistantTab> {
                             Text(
                               msg.source == 'gemini-ai'
                                   ? 'Gemini AI'
-                                  : 'Smart Botanical Engine',
+                                  : 'Asisten RawatKebun',
                               style: const TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w600,

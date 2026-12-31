@@ -9,6 +9,7 @@ class AuthManager {
   static const _keyBaseUrl = 'custom_api_base_url';
   static const _keyGoogleEmail = 'google_calendar_email';
   static const _keyChecklistPrefix = 'plant_care_checklist_';
+  static const _keyOnboardingSeen = 'has_seen_onboarding_guide';
 
   Future<void> saveSession(String token, UserModel user) async {
     final prefs = await SharedPreferences.getInstance();
@@ -86,5 +87,15 @@ class AuthManager {
       '$_keyChecklistPrefix$plantId',
       indices.map((e) => e.toString()).toList(),
     );
+  }
+
+  Future<bool> hasSeenOnboarding() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_keyOnboardingSeen) ?? false;
+  }
+
+  Future<void> setOnboardingSeen() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_keyOnboardingSeen, true);
   }
 }

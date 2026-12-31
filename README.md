@@ -24,7 +24,7 @@ Dibuat untuk memenuhi **Tugas Besar Mata Kuliah Pemrograman IV (Pemrograman Mobi
 - **CRUD Tanaman via Dio REST API:** Tambah, Lihat Detail, Ubah, Hapus, serta tombol cepat **Siram Sekarang** dengan auto-refresh dan validasi form ketat.
 - **Foto Setiap Jenis Tumbuhan:** Foto preset untuk `Indoor`, `Outdoor`, dan `Hidroponik`, plus dukungan ambil foto dari kamera/galeri atau URL gambar.
 - **Rekomendasi Perawatan Tiap Tumbuhan:** Panduan cahaya, penyiraman, pemupukan, media tanam, penanganan kondisi, serta *checklist* perawatan interaktif.
-- **Connect Google Calendar:** Simpan jadwal siram berulang langsung via tombol instan Google Calendar atau sinkronisasi Google Calendar REST API (OAuth2).
+- **Connect Google Calendar:** Simpan jadwal siram berulang langsung ke Google Calendar lewat tombol **Tambah ke Kalender** di halaman detail tanaman.
 - **Asisten Kebun AI:** Konsultasi perawatan tanaman berbasis konteks koleksi kebun pengguna.
 - **Profil Tim & Tentang Aplikasi:** Halaman data diri anggota kelompok dan informasi aplikasi.
 

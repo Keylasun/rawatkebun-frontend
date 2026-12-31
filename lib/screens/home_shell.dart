@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../models/plant_model.dart';
+import '../services/auth_manager.dart';
+import '../widgets/onboarding_guide_dialog.dart';
 import 'ai_assistant_tab.dart';
 import 'kebun_tab.dart';
 import 'plant_form_screen.dart';
@@ -16,6 +19,22 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _currentIndex = 0;
   PlantModel? _aiFocusPlant;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowOnboarding());
+  }
+
+  Future<void> _maybeShowOnboarding() async {
+    final authManager = context.read<AuthManager>();
+    final seen = await authManager.hasSeenOnboarding();
+    if (!seen && mounted) {
+      await authManager.setOnboardingSeen();
+      if (!mounted) return;
+      await OnboardingGuideDialog.show(context);
+    }
+  }
 
   void _openAiForPlant(PlantModel plant) {
     setState(() {

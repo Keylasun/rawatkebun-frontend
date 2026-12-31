@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../models/plant_model.dart';
-import '../providers/auth_provider.dart';
 import '../providers/plant_provider.dart';
 import '../services/google_calendar_service.dart';
 import '../utils/date_utils_wib.dart';
@@ -28,7 +27,6 @@ class PlantDetailScreen extends StatefulWidget {
 class _PlantDetailScreenState extends State<PlantDetailScreen> {
   late PlantModel _plant;
   Set<int> _checkedSteps = {};
-  bool _isSyncingCalendar = false;
   bool _isUpdatingCondition = false;
 
   @override
@@ -139,34 +137,6 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
         ),
       );
     }
-  }
-
-  Future<void> _syncGoogleCalendarApi() async {
-    setState(() => _isSyncingCalendar = true);
-    final calendar = context.read<GoogleCalendarService>();
-    final plantProvider = context.read<PlantProvider>();
-    final authProvider = context.read<AuthProvider>();
-
-    final result = await calendar.syncPlantEventViaApi(_plant);
-    if (result.success && result.eventId != null) {
-      final updated =
-          await plantProvider.saveCalendarEventId(_plant.id, result.eventId);
-      if (updated != null && mounted) {
-        setState(() => _plant = updated);
-      }
-      await authProvider.refreshGoogleEmail();
-    }
-
-    if (!mounted) return;
-    setState(() => _isSyncingCalendar = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(result.message),
-        backgroundColor: result.success
-            ? const Color(0xFF2F6649)
-            : const Color(0xFFB5452F),
-      ),
-    );
   }
 
   Future<void> _openEdit() async {
@@ -409,47 +379,20 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton.tonalIcon(
-                          onPressed: _openInstantGoogleCalendar,
-                          style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFFE7F0EA),
-                            foregroundColor: const Color(0xFF2F6649),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          icon: const Icon(Icons.open_in_new_rounded, size: 17),
-                          label: const Text('Tambah ke Kalender'),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.tonalIcon(
+                      onPressed: _openInstantGoogleCalendar,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFFE7F0EA),
+                        foregroundColor: const Color(0xFF2F6649),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed:
-                              _isSyncingCalendar ? null : _syncGoogleCalendarApi,
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF2F6649),
-                            side: const BorderSide(color: Color(0xFF2F6649)),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          icon: _isSyncingCalendar
-                              ? const SizedBox(
-                                  width: 15,
-                                  height: 15,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Icon(Icons.sync_rounded, size: 17),
-                          label: const Text('Sync API'),
-                        ),
-                      ),
-                    ],
+                      icon: const Icon(Icons.open_in_new_rounded, size: 17),
+                      label: const Text('Tambah ke Kalender'),
+                    ),
                   ),
                 ],
               ),
