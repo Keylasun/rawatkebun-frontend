@@ -124,26 +124,40 @@ class NotificationService {
     await init();
     if (!_initialized) return;
 
-    final jakarta = tz.getLocation('Asia/Jakarta');
-    final scheduled = tz.TZDateTime.now(jakarta).add(const Duration(seconds: 10));
-
-    await _plugin.zonedSchedule(
-      99999,
-      'Uji Pengingat RawatKebun',
-      'Notifikasi jadwal penyiraman berjalan normal di perangkat ini!',
-      scheduled,
-      const NotificationDetails(
-        android: AndroidNotificationDetails(
-          _channelId,
-          _channelName,
-          channelDescription: _channelDesc,
-          importance: Importance.high,
-          priority: Priority.high,
-        ),
+    const details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        _channelId,
+        _channelName,
+        channelDescription: _channelDesc,
+        importance: Importance.high,
+        priority: Priority.high,
       ),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
     );
+
+    try {
+      final jakarta = tz.getLocation('Asia/Jakarta');
+      final scheduled =
+          tz.TZDateTime.now(jakarta).add(const Duration(seconds: 10));
+
+      await _plugin.zonedSchedule(
+        99999,
+        'Waktunya Menyiram Tanaman',
+        'Jangan lupa cek dan siram tanamanmu hari ini agar tetap segar!',
+        scheduled,
+        details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+      );
+    } catch (_) {
+      try {
+        await _plugin.show(
+          99999,
+          'Waktunya Menyiram Tanaman',
+          'Jangan lupa cek dan siram tanamanmu hari ini agar tetap segar!',
+          details,
+        );
+      } catch (_) {}
+    }
   }
 }
