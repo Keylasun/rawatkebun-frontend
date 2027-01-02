@@ -16,7 +16,7 @@ Dibuat untuk memenuhi **Tugas Besar Mata Kuliah Pemrograman IV (Pemrograman Mobi
 - **Base URL API:** `https://rawatkebun-backend-production.up.railway.app` *(perbarui di `lib/config/app_config.dart` atau lewat `--dart-define=API_BASE_URL=...`)*
 - **Username Demo:** `demo`
 - **Password Demo:** `demo123`
-- **Link Video Demo:** *(isi setelah video demo diunggah ke YouTube/Google Drive)*
+- **Link Video Demo:** https://youtu.be/XrW9D7dX-6U
 
 ## Fitur Utama
 
